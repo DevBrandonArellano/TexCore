@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1794947395.2849526,
-    "seen": 1795025889.14152,
-    "ast_hash": "0e5b2c4acd4096d1267f05aed6f97352",
+    "mtime": 1796089063.192701,
+    "seen": 1796093313.9071078,
+    "ast_hash": "56a0fa7a269106b733095daea26ce506",
     "semantic_hash": ""
   },
   "frontend/public/manifest.json": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.ts": {
-    "mtime": 1794586961.3485951,
-    "seen": 1795025889.1427822,
-    "ast_hash": "95460fb0a3c7a719af488a87a202519d",
+    "mtime": 1796089367.4080513,
+    "seen": 1796093313.9326584,
+    "ast_hash": "6ac0cc809d519956074fee546bdab494",
     "semantic_hash": ""
   },
   "frontend/vitest.setup.ts": {
@@ -2322,9 +2322,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795032166.0304651,
-    "seen": 1795032300.4466732,
-    "ast_hash": "7a857e743ad06dd0ff5dd788a27e2351",
+    "mtime": 1796145574.3497713,
+    "seen": 1796145626.531628,
+    "ast_hash": "d5cd61c0c9c52e58c3c9c772c8a4a5e0",
     "semantic_hash": ""
   },
   "CONTEXTO.md": {
@@ -2400,15 +2400,15 @@
     "semantic_hash": ""
   },
   "docs/arquitectura/ARQUITECTURA_SISTEMA.md": {
-    "mtime": 1794947395.2689447,
-    "seen": 1795025889.1472642,
-    "ast_hash": "c1f937eb24d5af6bac352b6e986b6781",
+    "mtime": 1795032886.9524589,
+    "seen": 1796093313.9600952,
+    "ast_hash": "191569b9e2acd19d73163ee98429c314",
     "semantic_hash": ""
   },
   "docs/arquitectura/DOCKER_SETUP.md": {
-    "mtime": 1794586961.2960753,
-    "seen": 1795025889.14727,
-    "ast_hash": "52ea1631557ab8efb181285f71974606",
+    "mtime": 1796089406.1713068,
+    "seen": 1796093313.9601505,
+    "ast_hash": "a6fca0a604a44e9722e2d7fb35c2a7c5",
     "semantic_hash": ""
   },
   "docs/arquitectura/ESTANDARES_DESARROLLO.md": {
@@ -2454,15 +2454,15 @@
     "semantic_hash": ""
   },
   "docs/historias-usuarios/ROLES_Y_PERMISOS.md": {
-    "mtime": 1794586961.3091333,
-    "seen": 1795025889.1473405,
-    "ast_hash": "1b086a40e88a80f029091e5dc9cb86fa",
+    "mtime": 1795032886.9510345,
+    "seen": 1796093313.9616213,
+    "ast_hash": "80b5cf286b9cfffbb7b788d5cbc820ed",
     "semantic_hash": ""
   },
   "docs/matriz_trazabilidad_pruebas.md": {
-    "mtime": 1795032150.450195,
-    "seen": 1795032300.455654,
-    "ast_hash": "b2f4511c4029c44f271f190f503f8690",
+    "mtime": 1796145579.4971309,
+    "seen": 1796145626.5353322,
+    "ast_hash": "f84d6e7e23307972eb453b09bc7e0055",
     "semantic_hash": ""
   },
   "docs/modulos/ANALISIS_SISTEMA_DESPACHO.md": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "docs/requerimientos/REGISTRO_RIESGOS.md": {
-    "mtime": 1794586961.3127651,
-    "seen": 1795025889.1474226,
-    "ast_hash": "56b15743bf6089012e358a3028b73547",
+    "mtime": 1795032901.6499329,
+    "seen": 1796093313.9632163,
+    "ast_hash": "bce62e913de3e09257052a792f045afb",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-05-27-microservicios-independientes-design.md": {
@@ -2574,9 +2574,9 @@
     "semantic_hash": ""
   },
   "infrastructure/docker/docker-compose.yml": {
-    "mtime": 1794947395.3399794,
-    "seen": 1795025889.1462357,
-    "ast_hash": "fda2a3741419b0d3487bb2859c4a3c81",
+    "mtime": 1796093024.2074745,
+    "seen": 1796093313.9447014,
+    "ast_hash": "2542bb0b08917fa3b85ddbfbb065b9ed",
     "semantic_hash": ""
   },
   "internal_api/README.md": {
@@ -5047,9 +5047,9 @@
     "semantic_hash": ""
   },
   "frontend/eslint.config.js": {
-    "mtime": 1794586961.3147078,
-    "seen": 1795025889.1415172,
-    "ast_hash": "ae9a19e5c767ac61a791b084fb4f9d57",
+    "mtime": 1796089063.5486634,
+    "seen": 1796093313.9071057,
+    "ast_hash": "8d243e8a62009a25d23635f0600c0451",
     "semantic_hash": ""
   },
   "gestion/tests/test_registro_lote_sincronizacion_mes.py": {
@@ -6118,10 +6118,136 @@
     "ast_hash": "958ae3bc2cc1a4940a5396d21b01555b",
     "semantic_hash": ""
   },
+  "frontend/e2e/helpers/entorno.ts": {
+    "mtime": 1796089044.533502,
+    "seen": 1796093313.9070933,
+    "ast_hash": "7e900be978bad27d6bf9b3b1b9330a25",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/helpers/rotulo.ts": {
+    "mtime": 1796089044.6205125,
+    "seen": 1796093313.9070973,
+    "ast_hash": "1bee17c7a4346bd85b7151283f054b16",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/LoginPage.ts": {
+    "mtime": 1796089016.670166,
+    "seen": 1796093313.9070997,
+    "ast_hash": "696ebf20aad84da663aa240988f0347e",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/smoke/login.spec.ts": {
+    "mtime": 1796089012.6345036,
+    "seen": 1796093313.907102,
+    "ast_hash": "d25b7f4e5a6c5ca2d6b9094b4214e366",
+    "semantic_hash": ""
+  },
+  "frontend/playwright.config.ts": {
+    "mtime": 1796096088.865808,
+    "seen": 1796145626.4760609,
+    "ast_hash": "8afa2002887b98df8c2f61c2b5b695f2",
+    "semantic_hash": ""
+  },
+  "frontend/tsconfig.e2e.json": {
+    "mtime": 1796089052.964573,
+    "seen": 1796093313.9325585,
+    "ast_hash": "279bff7b1f82ddabdb49182c5e9f91bd",
+    "semantic_hash": ""
+  },
+  "docs/demos/FLUJOS_PLAYWRIGHT.md": {
+    "mtime": 1796145574.2577648,
+    "seen": 1796145626.5335357,
+    "ast_hash": "5bbd47f7eb7e803cf715049451216fa0",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/fixtures/roles.ts": {
+    "mtime": 1796097184.6776762,
+    "seen": 1796145626.4756699,
+    "ast_hash": "27caa1c70ce3163fa77c4900c8648493",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/flujos/escenario.ts": {
+    "mtime": 1796095738.474767,
+    "seen": 1796145626.4756732,
+    "ast_hash": "99de24116420581a309ff3aa878e7612",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/flujos/giro-negocio.spec.ts": {
+    "mtime": 1796097193.7819643,
+    "seen": 1796145626.4756763,
+    "ast_hash": "c3b78e9dbc0aa28d524b3d2203b15cf3",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/BodegueroPage.ts": {
+    "mtime": 1796095344.8780627,
+    "seen": 1796145626.475829,
+    "ast_hash": "af1385c06df539fcf9ce4ca2ef644633",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/DespachoPage.ts": {
+    "mtime": 1796097193.780594,
+    "seen": 1796145626.4758317,
+    "ast_hash": "18d4048eb154c1dbbc09684637ea6705",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/EmpaquetadoPage.ts": {
+    "mtime": 1796097193.780247,
+    "seen": 1796145626.4758346,
+    "ast_hash": "645facc912f2527713a3ea33a5adcf54",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/JefeAreaPage.ts": {
+    "mtime": 1796097193.7812736,
+    "seen": 1796145626.4758372,
+    "ast_hash": "d5a0446f0d4a5204b8a8705f85ac3a68",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/JefePlantaPage.ts": {
+    "mtime": 1796097193.7792976,
+    "seen": 1796145626.4758394,
+    "ast_hash": "f470807c664b2ddf7778499970e8a8a8",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/OperarioPage.ts": {
+    "mtime": 1796095425.1300464,
+    "seen": 1796145626.4758997,
+    "ast_hash": "8d197ac59ac661b391abcad58b39f3ef",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/TintoreroPage.ts": {
+    "mtime": 1796095772.3378553,
+    "seen": 1796145626.4759018,
+    "ast_hash": "984ccfdaa4e47c8ce0a47d177bb8631d",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/VendedorPage.ts": {
+    "mtime": 1796097193.7809691,
+    "seen": 1796145626.4759037,
+    "ast_hash": "f374884ee862355aed88adb6fa245a6a",
+    "semantic_hash": ""
+  },
+  "frontend/e2e/pages/comun.ts": {
+    "mtime": 1796094877.6697443,
+    "seen": 1796145626.4759054,
+    "ast_hash": "d95351fa8fcc704f05ea1229e811d5f2",
+    "semantic_hash": ""
+  },
+  "gestion/management/commands/seed_demo_flujos.py": {
+    "mtime": 1796095687.9961398,
+    "seen": 1796145626.504311,
+    "ast_hash": "af1f5cc95620324a318939dd3f20f777",
+    "semantic_hash": ""
+  },
+  "gestion/tests/test_seed_demo_flujos.py": {
+    "mtime": 1796095696.9074092,
+    "seen": 1796145626.5147674,
+    "ast_hash": "0c52e4abe2050e431aaf5cdca4f17e4e",
+    "semantic_hash": ""
+  },
   "frontend/package-lock.json": {
-    "mtime": 1795023850.0681434,
-    "seen": 1795025889.1475508,
-    "ast_hash": "f2b1cd704e5417cf9c9869df881dab99",
+    "mtime": 1796141792.9731414,
+    "seen": 1796145626.5387259,
+    "ast_hash": "bdafe9f2a23fa0255faf16dc21dba487",
     "semantic_hash": ""
   },
   "package-lock.json": {
