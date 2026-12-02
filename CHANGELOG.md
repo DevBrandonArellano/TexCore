@@ -1,8 +1,155 @@
 # Changelog
 
+## Diciembre 2026
+
+### 1 de Diciembre de 2026 — Video del flujo del giro del negocio para la presentación (sin commitear)
+
+A pedido del usuario: revisar lo trabajado el 30-nov, correr las pruebas, grabar el flujo en video y entregar los archivos. Sin cambios en el código de la aplicación.
+
+**Verificación de lo del 30-nov** (detalle en las entradas de la Fase 1 y la Fase 2):
+- La Fase 2 estaba hecha pero sin documentar: el comando `seed_demo_flujos`, sus pruebas, la fixture de carriles, 8 Page Objects y el spec del flujo.
+- Backend en SQL Server: 15/15. Playwright en el host: 3/3. `typecheck:e2e`, `tsc` y ESLint limpios.
+- La documentación de la Fase 2 se completó: este CHANGELOG, `FLUJOS_PLAYWRIGHT.md`, `.env.e2e.example` y la matriz de trazabilidad.
+
+**Defecto corregido: el video salía a media página.**
+- `e2e:video` usaba `--headed`. La pantalla de esta VM es de 1366x768, la ventana no cabía en los 1920x1080 del viewport y la grabación solo capturaba la parte visible: en el video del vendedor, un rectángulo de ~1300x648 con el resto en gris.
+- Corrección: `frontend/package.json`, `e2e:video` ya no usa `--headed`. Sin ventana, el viewport es siempre de 1920x1080, sin depender de la pantalla. Se revisaron fotogramas del primer y último video: salen completos.
+- `FLUJOS_PLAYWRIGHT.md` lo advierte: grabar siempre sin ventana.
+
+**Entrega (fuera del repositorio, en `~/Videos/texcore-flujo-giro-negocio-2026-12-01/`):**
+- `00-flujo-completo.mp4`: los 13 videos unidos en el orden del BPMN. 2 min 52 s, 1920x1080, H.264, 6 MB.
+- Los 13 videos separados, `01-vendedor.webm` … `12-vendedor.webm` (`10-jefe_area` y `10-jefe_planta` son dos del paso 10).
+- `etiqueta-OP-DEMO-5Y9YN-B2.pdf` (etiqueta con QR del bulto) y `nota-venta-GR-DEMO-5Y9YN.pdf` (total 2760 USD, estado «PENDIENTE»: se genera al despachar, antes del cobro). Todo sale de la misma corrida, «Planta Demo 13».
+- Los videos se unieron con `ffmpeg` dentro de un contenedor temporal (`python:3.12-slim`); el del equipo no existe y el de Playwright es una versión reducida que no sabe unir videos.
+
+**Detalles de la herramienta que conviene recordar:**
+- Los PDF del flujo solo quedan en el **reporte HTML**. Si se corre con `--reporter=line` el reporte no se regenera y se copian archivos de la corrida anterior.
+- Los videos de la corrida más reciente están en `frontend/test-results/<prueba>/attachments/`, con un hash en el nombre.
+- Cada corrida del flujo consume los datos: hay que correr `seed_demo_flujos` antes de cada una. Hoy se llegó a «Planta Demo 13».
+
+**Estado del equipo:** la pila de Docker estaba apagada y se levantó. El disco de la VM está al 90 % (3,8 GB libres), por eso las pruebas de backend se corrieron en el contenedor del backend contra `docker-db-1` y no con `scripts/run_backend_tests.sh`, que crea otro contenedor de SQL Server.
+
+**Estado del repositorio:**
+- La rama `staging` está al día con `origin/staging`, y las entradas del 17 y 18-nov ya están commiteadas (`23dcfdc` y `1e9d3bf`); su etiqueta «sin commitear» estaba desactualizada y se corrigió.
+- **Sin commitear:** Playwright (Fases 1 y 2), `seed_demo_flujos` y sus pruebas, el BPMN `docs/diagramas-bpmn/`, `docs/demos/`, los cambios de `docker-compose.yml`, `vite.config.ts`, `eslint.config.js`, `package.json`, y el grafo de graphify.
+
+**Pendiente:**
+- Commitear y subir lo de Playwright, si el usuario lo confirma.
+- Usabilidad (RNF-05, a cargo del usuario): estos videos muestran el registro de avance, el pesaje y el escaneo, pero van con pausa de 600 ms entre acciones y no cuentan los pasos. No sustituyen la evidencia de «máximo 3 pasos».
+- Correr el flujo también en el contenedor `e2e` y el resto de pendientes de la Fase 2.
+
 ## Noviembre 2026
 
-### 18 de Noviembre de 2026 — El tintorero crea los materiales (tipos de sustrato) (sin commitear)
+### 30 de Noviembre de 2026 — Playwright, Fase 2: flujo del giro del negocio (sin commitear)
+
+Segunda fase del plan de Playwright: el flujo principal del BPMN `docs/diagramas-bpmn/TexCore_proceso_negocio.bpmn` (pedido → producción → despacho → cobro), con un navegador y un video por carril. El BPMN ya está en este equipo.
+
+**Backend: escenario demo (`gestion/management/commands/seed_demo_flujos.py`):**
+- Cada ejecución crea una sede nueva y limpia, «Planta Demo N», y desactiva las anteriores. No borra nada: el kárdex y la auditoría están protegidos, así que cada grabación empieza desde el mismo estado sin tocar datos.
+- Crea o reutiliza los 8 usuarios `demo_<rol>` de los carriles: vendedor, jefe_planta, bodeguero, tintorero, jefe_area, operario, empaquetado y despacho. Los mueve a la sede nueva.
+- La contraseña sale de la variable de entorno `DEMO_FLUJOS_PASSWORD`, que es obligatoria. Sin ella el comando falla sin crear nada.
+- El escenario fuerza las ramas del BPMN:
+  - El producto del pedido (`DEMO-HILO-AZUL`, 12 USD/kg) no tiene stock: «¿Hay stock?» → No.
+  - La materia prima tiene 50 kg para un pedido de 200 kg: «¿Materia prima suficiente?» → No.
+  - La fórmula `DEMO-AZUL-001` está en pruebas: «¿Requiere receta?» → Sí.
+- También crea las 3 áreas, las 3 bodegas, los químicos con stock, la máquina de tintura con su operario, las tarifas y costos por hora, un cliente con cupo y otro sin cupo (para el camino alterno de crédito rechazado).
+- Todo en una sola transacción (`@transaction.atomic`), y la auditoría atribuye cada alta al usuario del carril.
+- Usa las factories de `gestion.tests.factories` (factory_boy).
+
+**Frontend E2E:**
+- `e2e/fixtures/roles.ts`: la fixture `carriles`.
+  - `como(rol)` abre un navegador con la sesión iniciada del rol.
+  - `cerrar()` cierra los navegadores al terminar cada paso y adjunta al reporte un video por carril, con el nombre «NN-rol». Así los videos no tienen tiempos muertos.
+  - Oculta las React Query Devtools y anula `window.print`, que bloquearía la prueba al imprimir etiquetas.
+- 8 Page Objects nuevos en `e2e/pages/`: `VendedorPage`, `BodegueroPage`, `JefePlantaPage`, `TintoreroPage`, `JefeAreaPage`, `OperarioPage`, `EmpaquetadoPage` y `DespachoPage`, más `comun.ts`.
+- `e2e/flujos/escenario.ts`: los datos del escenario demo, que deben coincidir con el comando.
+- `e2e/flujos/giro-negocio.spec.ts`: 12 pasos, cada uno con el nombre de su tarea del BPMN en pantalla. Adjunta al reporte la etiqueta QR y la nota de venta en PDF. Técnica ISTQB: STT sobre el pedido y la OP.
+
+**Diferencias con el BPMN (manda la aplicación):**
+- El MRP lo ejecuta el Bodeguero: el Jefe de Planta no tiene permiso de MRP.
+- «¿Materia prima suficiente?» se ve por orden (Requisitos de materiales), así que la recepción ocurre después de crear y completar la OP.
+- La OP no se vincula al pedido desde la interfaz: se produce el mismo producto del pedido.
+- «Finalizar orden de producción» es automático al alcanzar el peso requerido.
+
+**Pruebas (TDD):**
+- `gestion/tests/test_seed_demo_flujos.py`: 15 pruebas (EP; STT entre la 1.ª y la 2.ª ejecución).
+
+**Verificación (01-dic, en Linux con Docker):**
+- Backend en **SQL Server** (`docker-db-1`, base `test_texcore_ci`): 15/15 OK.
+- Playwright en el host, después de `seed_demo_flujos` («Planta Demo 10»): 3/3 OK en 2,0 minutos (el flujo y las 2 pruebas del login).
+- `typecheck:e2e`, `tsc --noEmit` y ESLint sobre `e2e/` limpios.
+
+La grabación del video, el defecto del encuadre y la entrega de los archivos están en la entrada del 1 de diciembre.
+
+**Pendiente:**
+- Correr el flujo también en el contenedor `e2e`: hoy solo se corrió en el host.
+- `seed_demo_flujos` importa `gestion.tests.factories`: el comando depende de factory_boy y del paquete de pruebas al ejecutarse. Se deja así por ser solo para la demo.
+
+**Documentación:**
+- `docs/demos/FLUJOS_PLAYWRIGHT.md`: Fase 2 ✅, el escenario demo y la tabla de pasos del flujo.
+- `frontend/.env.e2e.example`: las variables de los 8 roles demo.
+- `docs/matriz_trazabilidad_pruebas.md`: el flujo y el escenario demo.
+
+### 30 de Noviembre de 2026 — Playwright, Fase 1: instalación y prueba de humo (sin commitear)
+
+A pedido del usuario: la junta de tesis recomendó Playwright, Cypress o Selenium IDE para mostrar el flujo de trabajo completo en la presentación, sin grabarlo a mano. Se eligió **Playwright**: graba video sin configuración extra, abre un navegador por rol (los carriles del BPMN) y está en TypeScript, como el frontend.
+
+Plan por fases, aprobado por el usuario:
+- **Fase 1 (esta entrada):** instalación.
+- **Fase 2:** el flujo del giro del negocio según el BPMN, que el usuario entregará.
+- **Siguientes fases:** ventas, despacho, etiquetas, bodeguero, etc.
+
+El usuario decidió que Playwright corra **en el host y en Docker**.
+
+**Instalación en el host (Ubuntu 24.04, en una VM):**
+- Node 24.23.0 con nvm, la misma versión mayor que `frontend/Dockerfile.dev`. Antes no había Node en el host.
+- `@playwright/test` **1.65.1** con versión exacta, más Chromium y ffmpeg en `~/.cache/ms-playwright`. El usuario instaló las librerías del sistema con sudo.
+- `frontend/node_modules` del host era una carpeta vacía de `root`, creada por Docker al montar el volumen. El usuario le cambió el dueño.
+
+**Frontend:**
+- `playwright.config.ts`:
+  - Video 1920x1080, trace y capturas cuando `E2E_GRABAR=1`; si no, solo de las pruebas que fallan.
+  - `slowMo` desde `E2E_SLOWMO`.
+  - Reporte HTML, un worker y la zona horaria de la planta.
+  - Carga `.env.e2e` con `process.loadEnvFile`, sin agregar `dotenv`. Las variables del entorno tienen prioridad.
+- `e2e/pages/LoginPage.ts`: el primer Page Object.
+- `e2e/helpers/entorno.ts`: `credencialesDe(rol)` lee `E2E_<ROL>_USER` y `E2E_<ROL>_PASSWORD`.
+- `e2e/helpers/rotulo.ts`: `mostrarPaso(page, titulo)` muestra el nombre del paso en el video.
+- `tsconfig.e2e.json` y `.env.e2e.example`. El `.env.e2e` real queda fuera de git; para desarrollo usa `user_admin_sistemas`, de `seed_data`.
+- Scripts nuevos: `e2e`, `e2e:headed`, `e2e:ui`, `e2e:video`, `e2e:report`, `e2e:codegen` y `typecheck:e2e`.
+- `vite.config.ts`:
+  - Vitest excluye `e2e/**`.
+  - `server.allowedHosts: ['frontend']`. Sin esto, Vite 7 respondía 403 al contenedor e2e.
+- `eslint.config.js`: globals de Node para `e2e/`, y se ignoran `test-results` y `playwright-report`.
+- `.gitignore`:
+  - Salidas de Playwright.
+  - Excepción `!.env.e2e.example`, porque la regla `.env.*` también lo ignoraba.
+
+**Docker:** servicio `e2e` en el perfil `e2e`, que no se levanta con `up`.
+- Imagen `mcr.microsoft.com/playwright:v1.65.1-noble`, fijada por digest.
+- `node_modules` propio, porque la imagen usa glibc y la del frontend es Alpine.
+- Al terminar devuelve los resultados al usuario del host (`E2E_UID`/`E2E_GID`) y conserva el código de salida.
+
+**Pruebas (TDD: la prueba de humo se escribió primero y falló antes de la configuración):**
+- `frontend/e2e/smoke/login.spec.ts`, con 2 casos EP: credenciales válidas entran al panel; contraseña incorrecta muestra el error y sigue en el login.
+
+**Verificación:**
+- Host: 2/2 pruebas OK. La grabación genera un `.webm` y un `trace.zip` por prueba, y el rótulo del paso se ve en la captura.
+- Docker: 2/2 pruebas OK. Con una contraseña incorrecta sale con código 1. Los archivos quedan con el usuario del host.
+- `tsc --noEmit`, `typecheck:e2e` y ESLint limpios. Vitest: 149 archivos y 2102 pruebas OK; no toma `e2e/`.
+
+**Incidente:** el disco de la VM (40 GB) se llenó al descargar la imagen de Playwright (3,7 GB). El usuario liberó 6,3 GB de caché de build con `docker builder prune -a -f`. Minikube ocupa ~8,5 GB y no lo usa TexCore; se puede borrar si hace falta espacio.
+
+**Pendiente para la Fase 2 (resuelto en la Fase 2):**
+- ~~El BPMN `docs/diagramas-bpmn/TexCore_proceso_negocio.bpmn` no está en este equipo (quedó sin commitear el 12-nov).~~ Ya está en el equipo.
+- ~~Ocultar las React Query Devtools en las grabaciones.~~ Las oculta `e2e/fixtures/roles.ts`.
+
+**Documentación:**
+- Nueva guía `docs/demos/FLUJOS_PLAYWRIGHT.md`.
+- `docs/arquitectura/DOCKER_SETUP.md`: el servicio `e2e`.
+- `docs/matriz_trazabilidad_pruebas.md`: la sección de pruebas E2E.
+
+### 18 de Noviembre de 2026 — El tintorero crea los materiales (tipos de sustrato) (commiteado en `1e9d3bf`)
 
 A pedido del usuario, el tintorero puede crear los materiales con los que trabaja y elegirlos al crear un color. Antes, el material era una lista fija en el código (Algodón, Poliéster, Nylon, Mixto, Otro) y el formulario «Nueva Fórmula» no tenía selector de material: toda fórmula se guardaba como algodón.
 
@@ -105,7 +252,7 @@ El usuario aprobó tres decisiones:
 - `docs/requerimientos/REGISTRO_RIESGOS.md`: RS-26 (auditoría sin usuario), mitigado.
 - `docs/arquitectura/ARQUITECTURA_SISTEMA.md`: `CookieJWTAuthentication` fija el usuario de la auditoría.
 
-### 17 de Noviembre de 2026 — Imprimir fórmulas por color y material (sin commitear)
+### 17 de Noviembre de 2026 — Imprimir fórmulas por color y material (commiteado en `23dcfdc`)
 
 A pedido del usuario: un apartado en el rol Tintorero para imprimir las fórmulas. Se elige el **color**, luego el **tipo de material** y se obtiene la fórmula de ese par; se imprime su **versión estándar** o cualquier otra versión, y se consultan los **matices** (fórmulas derivadas). Decisiones del usuario: un mismo color puede tener una fórmula por material, los matices son las derivadas y en la pestaña nueva se puede imprimir cualquier versión.
 

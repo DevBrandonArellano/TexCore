@@ -10,6 +10,7 @@ env/
 .env
 .env.*
 !.env.example
+!.env.e2e.example
 
 # Django
 *.log
@@ -46,6 +47,12 @@ logs/
 *.coverage
 htmlcov/
 .pytest_cache/
+
+# Playwright (E2E): videos, traces y reportes generados
+frontend/test-results/
+frontend/playwright-report/
+frontend/playwright/.cache/
+frontend/e2e/.auth/
 
 # Socket de control de gunicorn (lo crea el backend de desarrollo al montar el repo)
 gunicorn.ctl

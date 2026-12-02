@@ -213,9 +213,38 @@ services:
       redis:
         condition: service_started
 
+  # Pruebas E2E y grabación de flujos con Playwright (headless). No se levanta con `up`:
+  #   docker compose -f infrastructure/docker/docker-compose.yml --profile e2e run --rm e2e
+  # La versión de la imagen debe ser la misma que @playwright/test en frontend/package.json.
+  # Guía: docs/demos/FLUJOS_PLAYWRIGHT.md
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+    profiles: ["e2e"]
+    ipc: host
+    working_dir: /app
+    environment:
+      - E2E_BASE_URL=http://frontend:5173
+      - CI=1
+    volumes:
+      - ../../frontend:/app
+      # node_modules propio: la imagen usa glibc (Ubuntu) y el de `frontend` es Alpine (musl)
+      - e2e_node_modules:/app/node_modules
+    # Corre como root (el volumen node_modules es de root); al final devuelve los videos y el
+    # reporte al usuario del host (E2E_UID/E2E_GID, por defecto 1000) y conserva el resultado.
+    command:
+      - sh
+      - -c
+      - >-
+        npm ci --ignore-scripts && npx playwright test; resultado=$$?;
+        chown -R ${E2E_UID:-1000}:${E2E_GID:-1000} test-results playwright-report 2>/dev/null;
+        exit $$resultado
+    depends_on:
+      - frontend
+
 volumes:
   mssql_data:
   frontend_node_modules:
+  e2e_node_modules:
   scanning_audit_data:
   printing_audit_data:
   reporting_audit_data:

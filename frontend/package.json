@@ -56,6 +56,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -88,7 +89,14 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint .",
-    "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json"
+    "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
+    "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
+    "e2e": "playwright test",
+    "e2e:headed": "playwright test --headed",
+    "e2e:ui": "playwright test --ui",
+    "e2e:video": "E2E_GRABAR=1 E2E_SLOWMO=${E2E_SLOWMO:-600} playwright test",
+    "e2e:report": "playwright show-report",
+    "e2e:codegen": "playwright codegen http://localhost:5173"
   },
   "browserslist": {
     "production": [

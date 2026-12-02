@@ -44,6 +44,14 @@ El entorno de desarrollo (`docker-compose.yml`) está optimizado para la agilida
     -   El código fuente se monta con un volumen (`./frontend:/app`).
     -   Un segundo volumen nombrado (`frontend_node_modules`) se usa para `/app/node_modules`, previniendo conflictos.
 
+-   **E2E (Playwright), opcional:**
+    -   Servicio `e2e` en el perfil `e2e`: no se levanta con `docker compose up`, solo con
+        `docker compose --env-file .env -f infrastructure/docker/docker-compose.yml --profile e2e run --rm e2e`.
+    -   Imagen oficial `mcr.microsoft.com/playwright`, fijada por tag y digest a la misma versión que
+        `@playwright/test` en `frontend/package.json`.
+    -   Monta `./frontend:/app` con su propio volumen `e2e_node_modules` (la imagen es Ubuntu/glibc y la del frontend es Alpine/musl) y entra al frontend por `http://frontend:5173`.
+    -   Videos y reportes quedan en `frontend/test-results/` y `frontend/playwright-report/`. Guía: `docs/demos/FLUJOS_PLAYWRIGHT.md`.
+
 ---
 
 ## Proceso de Inicio del Backend (`entrypoint.sh`)

@@ -1,5 +1,6 @@
 /// <reference types="vitest" />
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
@@ -19,6 +20,8 @@ export default defineConfig({
     server: {
         port: 5173,
         host: true,
+        // `frontend` es el nombre del servicio en docker-compose: lo usa el contenedor e2e de Playwright.
+        allowedHosts: ['frontend'],
         proxy: {
             // Proxy para reportes Excel (microservicio reporting_excel)
             '/api/reporting': {
@@ -54,6 +57,8 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: ['./vitest.setup.ts'],
         globals: true,
+        // e2e/ son pruebas de Playwright (`npm run e2e`), no de Vitest.
+        exclude: [...configDefaults.exclude, 'e2e/**'],
         // Los dashboards grandes (Vendedor, InventoryDashboard, …) renderizan
         // mucho DOM y usan userEvent; en aislamiento tardan ~3s, pero al correr
         // toda la suite (~1000 tests en paralelo) la contención de CPU los empuja

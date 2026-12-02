@@ -441,6 +441,17 @@ Cierre de los criterios abiertos en `docs/gestion-proyecto/AUDITORIA_BACKLOG_VS_
 | Fase B — Catálogo de procesos y selector en la operación MES | `frontend/src/components/admin-sistemas/{ManageProcesos,AdminSistemasDashboard}.test.tsx`, `frontend/src/components/produccion/CorridaContinuaDashboard.test.tsx` | EP | ✅ |
 | Fase B — Ficha de lote (Consumos y Costo por rol), todos los registros de transformación, reporte de eficiencia y desempeño, filtro por vendedor | `frontend/src/components/lotes/{FichaLoteDialog,paneles/PanelesConsumoCosto}.test.tsx`, `frontend/src/components/produccion/{RegistrosTransformacion,TrazabilidadProducto}.test.tsx`, `frontend/src/components/jefe-area/ReporteEficienciaArea.test.tsx`, `frontend/src/components/ejecutivos/EjecutivosDashboard.test.tsx` | EP, TD | ✅ |
 
+### Pruebas E2E (Playwright)
+
+Corren contra el stack Docker real (navegador → Vite → `/api` → Django → SQL Server). Se ejecutan con
+`cd frontend && npm run e2e` o en el contenedor `e2e`. Guía: `docs/demos/FLUJOS_PLAYWRIGHT.md`.
+
+| Requisito / Módulo | Archivo de prueba | Técnicas | Estado |
+|---|---|---|---|
+| Prueba de humo del login (Fase 1 de Playwright): credenciales válidas entran al panel del usuario; contraseña incorrecta muestra «Usuario o contraseña incorrectos» y sigue en el login | `frontend/e2e/smoke/login.spec.ts` | EP | ✅ |
+| Flujo del giro del negocio (Fase 2, BPMN `TexCore_proceso_negocio`): pedido sin stock → MRP → OP Pendiente → receta oficial → materia prima insuficiente → recepción F0-001 → OP En Proceso → lote y bulto con etiqueta QR → OP Finalizada → despacho por escaneo → cobro FIFO y pedido Pagado; un navegador por carril | `frontend/e2e/flujos/giro-negocio.spec.ts` | STT | ✅ |
+| Escenario demo del flujo (backend, precondición del E2E): sin contraseña falla sin crear nada; sede demo nueva y activa; un usuario por carril; producto sin stock, materia prima insuficiente, químicos con stock, fórmula en pruebas, cliente con y sin cupo; la 2.ª ejecución crea una sede limpia, desactiva la anterior y no duplica usuarios | `gestion/tests/test_seed_demo_flujos.py` | EP, STT | ✅ |
+
 ## Defectos detectados y corregidos durante el refuerzo
 
 La primera ejecución de la suite contra SQL Server (nunca antes ejecutada) reveló

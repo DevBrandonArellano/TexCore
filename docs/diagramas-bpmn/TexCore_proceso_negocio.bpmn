@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Def_TexCore" targetNamespace="https://texcore.interfibra/bpmn" exporter="TexCore docs" exporterVersion="1.0">
+<bpmn:collaboration id="Collab_TexCore">
+<bpmn:participant id="P_cli" name="Cliente"/>
+<bpmn:participant id="P_int" name="Interfibra S.A. — TexCore" processRef="Proc_TexCore"/>
+<bpmn:messageFlow id="M_pedido" name="Pedido" sourceRef="P_cli" targetRef="v_ini"/>
+<bpmn:messageFlow id="M_rech" name="Rechazo" sourceRef="v_rech" targetRef="P_cli"/>
+<bpmn:messageFlow id="M_guia" name="Mercadería, nota de venta y guía" sourceRef="d_guia" targetRef="P_cli"/>
+<bpmn:messageFlow id="M_pago" name="Pago" sourceRef="P_cli" targetRef="v_cobro"/>
+</bpmn:collaboration>
+<bpmn:process id="Proc_TexCore" name="Pedido, producción, despacho y cobro" isExecutable="false">
+<bpmn:laneSet id="LS">
+<bpmn:lane id="L_ven" name="Vendedor">
+<bpmn:flowNodeRef>v_ini</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_reg</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_val</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_cred</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_rech</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_fin_rech</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_stock</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_cobro</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_fifo</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>v_fin</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_jp" name="Jefe de Planta">
+<bpmn:flowNodeRef>p_mrp</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_mp</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_mp_m</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>p_op</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_tin</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_tin" name="Tintorero">
+<bpmn:flowNodeRef>t_rec</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_bod" name="Bodeguero">
+<bpmn:flowNodeRef>b_rec</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_ja" name="Jefe de Área">
+<bpmn:flowNodeRef>g_tin_m</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>a_asig</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>a_cal</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_conf</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>a_rech</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_meta</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>a_fin</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_area</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>a_trf</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_ope" name="Operario">
+<bpmn:flowNodeRef>o_m</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>o_reg</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>o_lote</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_emp" name="Empaquetado">
+<bpmn:flowNodeRef>e_pes</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>e_eti</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="L_des" name="Despacho">
+<bpmn:flowNodeRef>d_m</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_ini</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_esc</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_val</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_carga</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_conf</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_parc</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_m2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>d_guia</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>g_comp</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="v_ini" name="Solicitud de pedido del cliente"><bpmn:outgoing>F_v_ini_v_reg</bpmn:outgoing><bpmn:messageEventDefinition id="MED_v_ini"/></bpmn:startEvent>
+<bpmn:userTask id="v_reg" name="Registrar pedido de venta"><bpmn:incoming>F_v_ini_v_reg</bpmn:incoming><bpmn:outgoing>F_v_reg_v_val</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="v_val" name="Validar límite de crédito y precio base"><bpmn:incoming>F_v_reg_v_val</bpmn:incoming><bpmn:outgoing>F_v_val_g_cred</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="g_cred" name="¿Crédito y precio válidos?"><bpmn:incoming>F_v_val_g_cred</bpmn:incoming><bpmn:outgoing>F_g_cred_v_rech</bpmn:outgoing><bpmn:outgoing>F_g_cred_g_stock</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:sendTask id="v_rech" name="Notificar rechazo al cliente"><bpmn:incoming>F_g_cred_v_rech</bpmn:incoming><bpmn:outgoing>F_v_rech_v_fin_rech</bpmn:outgoing></bpmn:sendTask>
+<bpmn:endEvent id="v_fin_rech" name="Pedido rechazado"><bpmn:incoming>F_v_rech_v_fin_rech</bpmn:incoming></bpmn:endEvent>
+<bpmn:exclusiveGateway id="g_stock" name="¿Hay stock para el pedido?"><bpmn:incoming>F_g_cred_g_stock</bpmn:incoming><bpmn:outgoing>F_g_stock_p_mrp</bpmn:outgoing><bpmn:outgoing>F_g_stock_d_m</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="p_mrp" name="Calcular MRP y necesidad de producción"><bpmn:incoming>F_g_stock_p_mrp</bpmn:incoming><bpmn:outgoing>F_p_mrp_g_mp</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="g_mp" name="¿Materia prima suficiente?"><bpmn:incoming>F_p_mrp_g_mp</bpmn:incoming><bpmn:outgoing>F_g_mp_b_rec</bpmn:outgoing><bpmn:outgoing>F_g_mp_g_mp_m</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="b_rec" name="Recibir materia prima (recepción F0-001)"><bpmn:incoming>F_g_mp_b_rec</bpmn:incoming><bpmn:outgoing>F_b_rec_g_mp_m</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_mp_m"><bpmn:incoming>F_b_rec_g_mp_m</bpmn:incoming><bpmn:incoming>F_g_mp_g_mp_m</bpmn:incoming><bpmn:outgoing>F_g_mp_m_p_op</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="p_op" name="Crear orden de producción (estado Pendiente)"><bpmn:incoming>F_g_mp_m_p_op</bpmn:incoming><bpmn:outgoing>F_p_op_g_tin</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_tin" name="¿Requiere receta de tintura?"><bpmn:incoming>F_p_op_g_tin</bpmn:incoming><bpmn:outgoing>F_g_tin_t_rec</bpmn:outgoing><bpmn:outgoing>F_g_tin_g_tin_m</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="t_rec" name="Formular y aprobar receta (versión oficial)"><bpmn:incoming>F_g_tin_t_rec</bpmn:incoming><bpmn:outgoing>F_t_rec_g_tin_m</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_tin_m"><bpmn:incoming>F_t_rec_g_tin_m</bpmn:incoming><bpmn:incoming>F_g_tin_g_tin_m</bpmn:incoming><bpmn:outgoing>F_g_tin_m_a_asig</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="a_asig" name="Asignar máquina y operario (OP En Proceso)"><bpmn:incoming>F_g_tin_m_a_asig</bpmn:incoming><bpmn:incoming>F_a_trf_a_asig</bpmn:incoming><bpmn:outgoing>F_a_asig_o_m</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="o_m"><bpmn:incoming>F_a_asig_o_m</bpmn:incoming><bpmn:incoming>F_a_rech_o_m</bpmn:incoming><bpmn:incoming>F_g_meta_o_m</bpmn:incoming><bpmn:outgoing>F_o_m_o_reg</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="o_reg" name="Registrar avance de producción y transformación"><bpmn:incoming>F_o_m_o_reg</bpmn:incoming><bpmn:outgoing>F_o_reg_o_lote</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="o_lote" name="Generar código de lote y movimiento de kárdex"><bpmn:incoming>F_o_reg_o_lote</bpmn:incoming><bpmn:outgoing>F_o_lote_e_pes</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:userTask id="e_pes" name="Pesar y empaquetar bulto"><bpmn:incoming>F_o_lote_e_pes</bpmn:incoming><bpmn:outgoing>F_e_pes_e_eti</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="e_eti" name="Imprimir etiqueta ZPL con código QR"><bpmn:incoming>F_e_pes_e_eti</bpmn:incoming><bpmn:outgoing>F_e_eti_a_cal</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:userTask id="a_cal" name="Revisar calidad del lote"><bpmn:incoming>F_e_eti_a_cal</bpmn:incoming><bpmn:outgoing>F_a_cal_g_conf</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_conf" name="¿Lote conforme?"><bpmn:incoming>F_a_cal_g_conf</bpmn:incoming><bpmn:outgoing>F_g_conf_a_rech</bpmn:outgoing><bpmn:outgoing>F_g_conf_g_meta</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="a_rech" name="Rechazar lote (revierte inventario)"><bpmn:incoming>F_g_conf_a_rech</bpmn:incoming><bpmn:outgoing>F_a_rech_o_m</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g_meta" name="¿Se alcanzó el peso requerido?"><bpmn:incoming>F_g_conf_g_meta</bpmn:incoming><bpmn:outgoing>F_g_meta_o_m</bpmn:outgoing><bpmn:outgoing>F_g_meta_a_fin</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="a_fin" name="Finalizar orden de producción"><bpmn:incoming>F_g_meta_a_fin</bpmn:incoming><bpmn:outgoing>F_a_fin_g_area</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="g_area" name="¿Continúa en otra área?"><bpmn:incoming>F_a_fin_g_area</bpmn:incoming><bpmn:outgoing>F_g_area_a_trf</bpmn:outgoing><bpmn:outgoing>F_g_area_d_m</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="a_trf" name="Transferir producción a la siguiente área"><bpmn:incoming>F_g_area_a_trf</bpmn:incoming><bpmn:outgoing>F_a_trf_a_asig</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="d_m"><bpmn:incoming>F_g_stock_d_m</bpmn:incoming><bpmn:incoming>F_g_area_d_m</bpmn:incoming><bpmn:incoming>F_g_comp_d_m</bpmn:incoming><bpmn:outgoing>F_d_m_d_ini</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="d_ini" name="Seleccionar pedidos e iniciar despacho"><bpmn:incoming>F_d_m_d_ini</bpmn:incoming><bpmn:outgoing>F_d_ini_d_esc</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="d_esc" name="Escanear bultos (QR o código de barras)"><bpmn:incoming>F_d_ini_d_esc</bpmn:incoming><bpmn:outgoing>F_d_esc_d_val</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="d_val" name="Validar lote en el servicio de escaneo"><bpmn:incoming>F_d_esc_d_val</bpmn:incoming><bpmn:outgoing>F_d_val_g_carga</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="g_carga" name="¿Carga completa?"><bpmn:incoming>F_d_val_g_carga</bpmn:incoming><bpmn:outgoing>F_g_carga_d_conf</bpmn:outgoing><bpmn:outgoing>F_g_carga_d_parc</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="d_conf" name="Confirmar salida"><bpmn:incoming>F_g_carga_d_conf</bpmn:incoming><bpmn:outgoing>F_d_conf_d_m2</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="d_parc" name="Confirmar despacho parcial"><bpmn:incoming>F_g_carga_d_parc</bpmn:incoming><bpmn:outgoing>F_d_parc_d_m2</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="d_m2"><bpmn:incoming>F_d_conf_d_m2</bpmn:incoming><bpmn:incoming>F_d_parc_d_m2</bpmn:incoming><bpmn:outgoing>F_d_m2_d_guia</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="d_guia" name="Descontar stock y generar nota de venta y guía (PDF)"><bpmn:incoming>F_d_m2_d_guia</bpmn:incoming><bpmn:outgoing>F_d_guia_g_comp</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="g_comp" name="¿Pedido despachado completo?"><bpmn:incoming>F_d_guia_g_comp</bpmn:incoming><bpmn:outgoing>F_g_comp_d_m</bpmn:outgoing><bpmn:outgoing>F_g_comp_v_cobro</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="v_cobro" name="Registrar cobro del cliente"><bpmn:incoming>F_g_comp_v_cobro</bpmn:incoming><bpmn:outgoing>F_v_cobro_v_fifo</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="v_fifo" name="Conciliar pago (FIFO) y marcar pedido pagado"><bpmn:incoming>F_v_cobro_v_fifo</bpmn:incoming><bpmn:outgoing>F_v_fifo_v_fin</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:endEvent id="v_fin" name="Pedido entregado y cobrado"><bpmn:incoming>F_v_fifo_v_fin</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="F_v_ini_v_reg" sourceRef="v_ini" targetRef="v_reg"/>
+<bpmn:sequenceFlow id="F_v_reg_v_val" sourceRef="v_reg" targetRef="v_val"/>
+<bpmn:sequenceFlow id="F_v_val_g_cred" sourceRef="v_val" targetRef="g_cred"/>
+<bpmn:sequenceFlow id="F_g_cred_v_rech" name="No" sourceRef="g_cred" targetRef="v_rech"/>
+<bpmn:sequenceFlow id="F_v_rech_v_fin_rech" sourceRef="v_rech" targetRef="v_fin_rech"/>
+<bpmn:sequenceFlow id="F_g_cred_g_stock" name="Sí" sourceRef="g_cred" targetRef="g_stock"/>
+<bpmn:sequenceFlow id="F_g_stock_p_mrp" name="No" sourceRef="g_stock" targetRef="p_mrp"/>
+<bpmn:sequenceFlow id="F_g_stock_d_m" name="Sí" sourceRef="g_stock" targetRef="d_m"/>
+<bpmn:sequenceFlow id="F_p_mrp_g_mp" sourceRef="p_mrp" targetRef="g_mp"/>
+<bpmn:sequenceFlow id="F_g_mp_b_rec" name="No" sourceRef="g_mp" targetRef="b_rec"/>
+<bpmn:sequenceFlow id="F_b_rec_g_mp_m" sourceRef="b_rec" targetRef="g_mp_m"/>
+<bpmn:sequenceFlow id="F_g_mp_g_mp_m" name="Sí" sourceRef="g_mp" targetRef="g_mp_m"/>
+<bpmn:sequenceFlow id="F_g_mp_m_p_op" sourceRef="g_mp_m" targetRef="p_op"/>
+<bpmn:sequenceFlow id="F_p_op_g_tin" sourceRef="p_op" targetRef="g_tin"/>
+<bpmn:sequenceFlow id="F_g_tin_t_rec" name="Sí" sourceRef="g_tin" targetRef="t_rec"/>
+<bpmn:sequenceFlow id="F_t_rec_g_tin_m" sourceRef="t_rec" targetRef="g_tin_m"/>
+<bpmn:sequenceFlow id="F_g_tin_g_tin_m" name="No" sourceRef="g_tin" targetRef="g_tin_m"/>
+<bpmn:sequenceFlow id="F_g_tin_m_a_asig" sourceRef="g_tin_m" targetRef="a_asig"/>
+<bpmn:sequenceFlow id="F_a_asig_o_m" sourceRef="a_asig" targetRef="o_m"/>
+<bpmn:sequenceFlow id="F_o_m_o_reg" sourceRef="o_m" targetRef="o_reg"/>
+<bpmn:sequenceFlow id="F_o_reg_o_lote" sourceRef="o_reg" targetRef="o_lote"/>
+<bpmn:sequenceFlow id="F_o_lote_e_pes" sourceRef="o_lote" targetRef="e_pes"/>
+<bpmn:sequenceFlow id="F_e_pes_e_eti" sourceRef="e_pes" targetRef="e_eti"/>
+<bpmn:sequenceFlow id="F_e_eti_a_cal" sourceRef="e_eti" targetRef="a_cal"/>
+<bpmn:sequenceFlow id="F_a_cal_g_conf" sourceRef="a_cal" targetRef="g_conf"/>
+<bpmn:sequenceFlow id="F_g_conf_a_rech" name="No" sourceRef="g_conf" targetRef="a_rech"/>
+<bpmn:sequenceFlow id="F_a_rech_o_m" sourceRef="a_rech" targetRef="o_m"/>
+<bpmn:sequenceFlow id="F_g_conf_g_meta" name="Sí" sourceRef="g_conf" targetRef="g_meta"/>
+<bpmn:sequenceFlow id="F_g_meta_o_m" name="No" sourceRef="g_meta" targetRef="o_m"/>
+<bpmn:sequenceFlow id="F_g_meta_a_fin" name="Sí" sourceRef="g_meta" targetRef="a_fin"/>
+<bpmn:sequenceFlow id="F_a_fin_g_area" sourceRef="a_fin" targetRef="g_area"/>
+<bpmn:sequenceFlow id="F_g_area_a_trf" name="Sí" sourceRef="g_area" targetRef="a_trf"/>
+<bpmn:sequenceFlow id="F_a_trf_a_asig" sourceRef="a_trf" targetRef="a_asig"/>
+<bpmn:sequenceFlow id="F_g_area_d_m" name="No" sourceRef="g_area" targetRef="d_m"/>
+<bpmn:sequenceFlow id="F_d_m_d_ini" sourceRef="d_m" targetRef="d_ini"/>
+<bpmn:sequenceFlow id="F_d_ini_d_esc" sourceRef="d_ini" targetRef="d_esc"/>
+<bpmn:sequenceFlow id="F_d_esc_d_val" sourceRef="d_esc" targetRef="d_val"/>
+<bpmn:sequenceFlow id="F_d_val_g_carga" sourceRef="d_val" targetRef="g_carga"/>
+<bpmn:sequenceFlow id="F_g_carga_d_conf" name="Sí" sourceRef="g_carga" targetRef="d_conf"/>
+<bpmn:sequenceFlow id="F_g_carga_d_parc" name="No" sourceRef="g_carga" targetRef="d_parc"/>
+<bpmn:sequenceFlow id="F_d_conf_d_m2" sourceRef="d_conf" targetRef="d_m2"/>
+<bpmn:sequenceFlow id="F_d_parc_d_m2" sourceRef="d_parc" targetRef="d_m2"/>
+<bpmn:sequenceFlow id="F_d_m2_d_guia" sourceRef="d_m2" targetRef="d_guia"/>
+<bpmn:sequenceFlow id="F_d_guia_g_comp" sourceRef="d_guia" targetRef="g_comp"/>
+<bpmn:sequenceFlow id="F_g_comp_d_m" name="No (pedido parcial)" sourceRef="g_comp" targetRef="d_m"/>
+<bpmn:sequenceFlow id="F_g_comp_v_cobro" name="Sí" sourceRef="g_comp" targetRef="v_cobro"/>
+<bpmn:sequenceFlow id="F_v_cobro_v_fifo" sourceRef="v_cobro" targetRef="v_fifo"/>
+<bpmn:sequenceFlow id="F_v_fifo_v_fin" sourceRef="v_fifo" targetRef="v_fin"/>
+<bpmn:textAnnotation id="A_ejec"><bpmn:text>El Ejecutivo y el Jefe de Planta consultan OP, OEE, kárdex y ventas en sus paneles; no ejecutan tareas del flujo.</bpmn:text></bpmn:textAnnotation>
+<bpmn:textAnnotation id="A_scan"><bpmn:text>Servicio satélite FastAPI: rechaza lotes ya despachados, de otro producto o fuera de los pedidos.</bpmn:text></bpmn:textAnnotation>
+<bpmn:association id="As_A_scan" sourceRef="d_val" targetRef="A_scan"/>
+<bpmn:textAnnotation id="A_kardex"><bpmn:text>Transacción atómica: el kárdex no admite saldos negativos.</bpmn:text></bpmn:textAnnotation>
+<bpmn:association id="As_A_kardex" sourceRef="o_lote" targetRef="A_kardex"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="Diag"><bpmndi:BPMNPlane id="Plane" bpmnElement="Collab_TexCore">
+<bpmndi:BPMNShape id="P_cli_di" bpmnElement="P_cli" isHorizontal="true"><dc:Bounds x="20" y="20" width="6000" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="P_int_di" bpmnElement="P_int" isHorizontal="true"><dc:Bounds x="20" y="140" width="6000" height="1520"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_ven_di" bpmnElement="L_ven" isHorizontal="true"><dc:Bounds x="50" y="140" width="5970" height="250"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_jp_di" bpmnElement="L_jp" isHorizontal="true"><dc:Bounds x="50" y="390" width="5970" height="150"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_tin_di" bpmnElement="L_tin" isHorizontal="true"><dc:Bounds x="50" y="540" width="5970" height="130"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_bod_di" bpmnElement="L_bod" isHorizontal="true"><dc:Bounds x="50" y="670" width="5970" height="130"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_ja_di" bpmnElement="L_ja" isHorizontal="true"><dc:Bounds x="50" y="800" width="5970" height="270"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_ope_di" bpmnElement="L_ope" isHorizontal="true"><dc:Bounds x="50" y="1070" width="5970" height="210"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_emp_di" bpmnElement="L_emp" isHorizontal="true"><dc:Bounds x="50" y="1280" width="5970" height="130"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="L_des_di" bpmnElement="L_des" isHorizontal="true"><dc:Bounds x="50" y="1410" width="5970" height="250"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_ini_di" bpmnElement="v_ini"><dc:Bounds x="132" y="302" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="95" y="342" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_reg_di" bpmnElement="v_reg"><dc:Bounds x="260" y="280" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_val_di" bpmnElement="v_val"><dc:Bounds x="430" y="280" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_cred_di" bpmnElement="g_cred" isMarkerVisible="true"><dc:Bounds x="635" y="295" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="605" y="349" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_rech_di" bpmnElement="v_rech"><dc:Bounds x="940" y="175" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_fin_rech_di" bpmnElement="v_fin_rech"><dc:Bounds x="1152" y="197" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1115" y="237" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_stock_di" bpmnElement="g_stock" isMarkerVisible="true"><dc:Bounds x="805" y="295" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="860" y="326" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="p_mrp_di" bpmnElement="p_mrp"><dc:Bounds x="770" y="425" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_mp_di" bpmnElement="g_mp" isMarkerVisible="true"><dc:Bounds x="975" y="440" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="945" y="406" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="b_rec_di" bpmnElement="b_rec"><dc:Bounds x="1110" y="695" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_mp_m_di" bpmnElement="g_mp_m" isMarkerVisible="true"><dc:Bounds x="1315" y="440" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="p_op_di" bpmnElement="p_op"><dc:Bounds x="1450" y="425" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_tin_di" bpmnElement="g_tin" isMarkerVisible="true"><dc:Bounds x="1655" y="440" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1625" y="406" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t_rec_di" bpmnElement="t_rec"><dc:Bounds x="1790" y="565" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_tin_m_di" bpmnElement="g_tin_m" isMarkerVisible="true"><dc:Bounds x="1995" y="970" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="a_asig_di" bpmnElement="a_asig"><dc:Bounds x="2130" y="955" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="o_m_di" bpmnElement="o_m" isMarkerVisible="true"><dc:Bounds x="2335" y="1125" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="o_reg_di" bpmnElement="o_reg"><dc:Bounds x="2470" y="1110" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="o_lote_di" bpmnElement="o_lote"><dc:Bounds x="2640" y="1110" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="e_pes_di" bpmnElement="e_pes"><dc:Bounds x="2810" y="1305" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="e_eti_di" bpmnElement="e_eti"><dc:Bounds x="2980" y="1305" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="a_cal_di" bpmnElement="a_cal"><dc:Bounds x="3150" y="955" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_conf_di" bpmnElement="g_conf" isMarkerVisible="true"><dc:Bounds x="3355" y="970" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3325" y="1024" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="a_rech_di" bpmnElement="a_rech"><dc:Bounds x="3320" y="840" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_meta_di" bpmnElement="g_meta" isMarkerVisible="true"><dc:Bounds x="3525" y="970" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3495" y="936" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="a_fin_di" bpmnElement="a_fin"><dc:Bounds x="3660" y="955" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_area_di" bpmnElement="g_area" isMarkerVisible="true"><dc:Bounds x="3865" y="970" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3920" y="1001" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="a_trf_di" bpmnElement="a_trf"><dc:Bounds x="3830" y="840" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_m_di" bpmnElement="d_m" isMarkerVisible="true"><dc:Bounds x="4035" y="1465" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_ini_di" bpmnElement="d_ini"><dc:Bounds x="4170" y="1450" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_esc_di" bpmnElement="d_esc"><dc:Bounds x="4340" y="1450" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_val_di" bpmnElement="d_val"><dc:Bounds x="4510" y="1450" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_carga_di" bpmnElement="g_carga" isMarkerVisible="true"><dc:Bounds x="4715" y="1465" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="4685" y="1431" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_conf_di" bpmnElement="d_conf"><dc:Bounds x="4850" y="1450" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_parc_di" bpmnElement="d_parc"><dc:Bounds x="4850" y="1550" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_m2_di" bpmnElement="d_m2" isMarkerVisible="true"><dc:Bounds x="5055" y="1465" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="d_guia_di" bpmnElement="d_guia"><dc:Bounds x="5190" y="1450" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g_comp_di" bpmnElement="g_comp" isMarkerVisible="true"><dc:Bounds x="5395" y="1465" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="5365" y="1431" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_cobro_di" bpmnElement="v_cobro"><dc:Bounds x="5530" y="280" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_fifo_di" bpmnElement="v_fifo"><dc:Bounds x="5700" y="280" width="120" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="v_fin_di" bpmnElement="v_fin"><dc:Bounds x="5912" y="302" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="5875" y="342" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="F_v_ini_v_reg_di" bpmnElement="F_v_ini_v_reg"><di:waypoint x="168" y="320"/><di:waypoint x="260" y="320"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_v_reg_v_val_di" bpmnElement="F_v_reg_v_val"><di:waypoint x="380" y="320"/><di:waypoint x="430" y="320"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_v_val_g_cred_di" bpmnElement="F_v_val_g_cred"><di:waypoint x="550" y="320"/><di:waypoint x="635" y="320"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_cred_v_rech_di" bpmnElement="F_g_cred_v_rech"><di:waypoint x="660" y="295"/><di:waypoint x="660" y="215"/><di:waypoint x="940" y="215"/><bpmndi:BPMNLabel><dc:Bounds x="666" y="273" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_v_rech_v_fin_rech_di" bpmnElement="F_v_rech_v_fin_rech"><di:waypoint x="1060" y="215"/><di:waypoint x="1152" y="215"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_cred_g_stock_di" bpmnElement="F_g_cred_g_stock"><di:waypoint x="685" y="320"/><di:waypoint x="805" y="320"/><bpmndi:BPMNLabel><dc:Bounds x="691" y="300" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_stock_p_mrp_di" bpmnElement="F_g_stock_p_mrp"><di:waypoint x="830" y="345"/><di:waypoint x="830" y="425"/><bpmndi:BPMNLabel><dc:Bounds x="806" y="349" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_stock_d_m_di" bpmnElement="F_g_stock_d_m"><di:waypoint x="830" y="295"/><di:waypoint x="830" y="154"/><di:waypoint x="4060" y="154"/><di:waypoint x="4060" y="1465"/><bpmndi:BPMNLabel><dc:Bounds x="836" y="273" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_p_mrp_g_mp_di" bpmnElement="F_p_mrp_g_mp"><di:waypoint x="890" y="465"/><di:waypoint x="975" y="465"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_mp_b_rec_di" bpmnElement="F_g_mp_b_rec"><di:waypoint x="1000" y="490"/><di:waypoint x="1000" y="735"/><di:waypoint x="1110" y="735"/><bpmndi:BPMNLabel><dc:Bounds x="1006" y="494" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_b_rec_g_mp_m_di" bpmnElement="F_b_rec_g_mp_m"><di:waypoint x="1230" y="735"/><di:waypoint x="1340" y="735"/><di:waypoint x="1340" y="490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_mp_g_mp_m_di" bpmnElement="F_g_mp_g_mp_m"><di:waypoint x="1025" y="465"/><di:waypoint x="1315" y="465"/><bpmndi:BPMNLabel><dc:Bounds x="1031" y="445" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_mp_m_p_op_di" bpmnElement="F_g_mp_m_p_op"><di:waypoint x="1365" y="465"/><di:waypoint x="1450" y="465"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_p_op_g_tin_di" bpmnElement="F_p_op_g_tin"><di:waypoint x="1570" y="465"/><di:waypoint x="1655" y="465"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_tin_t_rec_di" bpmnElement="F_g_tin_t_rec"><di:waypoint x="1705" y="465"/><di:waypoint x="1850" y="465"/><di:waypoint x="1850" y="565"/><bpmndi:BPMNLabel><dc:Bounds x="1711" y="445" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_t_rec_g_tin_m_di" bpmnElement="F_t_rec_g_tin_m"><di:waypoint x="1910" y="605"/><di:waypoint x="2020" y="605"/><di:waypoint x="2020" y="970"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_tin_g_tin_m_di" bpmnElement="F_g_tin_g_tin_m"><di:waypoint x="1680" y="490"/><di:waypoint x="1680" y="995"/><di:waypoint x="1995" y="995"/><bpmndi:BPMNLabel><dc:Bounds x="1686" y="494" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_tin_m_a_asig_di" bpmnElement="F_g_tin_m_a_asig"><di:waypoint x="2045" y="995"/><di:waypoint x="2130" y="995"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_a_asig_o_m_di" bpmnElement="F_a_asig_o_m"><di:waypoint x="2190" y="1035"/><di:waypoint x="2190" y="1150"/><di:waypoint x="2335" y="1150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_o_m_o_reg_di" bpmnElement="F_o_m_o_reg"><di:waypoint x="2385" y="1150"/><di:waypoint x="2470" y="1150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_o_reg_o_lote_di" bpmnElement="F_o_reg_o_lote"><di:waypoint x="2590" y="1150"/><di:waypoint x="2640" y="1150"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_o_lote_e_pes_di" bpmnElement="F_o_lote_e_pes"><di:waypoint x="2760" y="1150"/><di:waypoint x="2785" y="1150"/><di:waypoint x="2785" y="1345"/><di:waypoint x="2810" y="1345"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_e_pes_e_eti_di" bpmnElement="F_e_pes_e_eti"><di:waypoint x="2930" y="1345"/><di:waypoint x="2980" y="1345"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_e_eti_a_cal_di" bpmnElement="F_e_eti_a_cal"><di:waypoint x="3100" y="1345"/><di:waypoint x="3210" y="1345"/><di:waypoint x="3210" y="1035"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_a_cal_g_conf_di" bpmnElement="F_a_cal_g_conf"><di:waypoint x="3270" y="995"/><di:waypoint x="3355" y="995"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_conf_a_rech_di" bpmnElement="F_g_conf_a_rech"><di:waypoint x="3380" y="970"/><di:waypoint x="3380" y="920"/><bpmndi:BPMNLabel><dc:Bounds x="3386" y="948" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_a_rech_o_m_di" bpmnElement="F_a_rech_o_m"><di:waypoint x="3320" y="880"/><di:waypoint x="2360" y="880"/><di:waypoint x="2360" y="1125"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_conf_g_meta_di" bpmnElement="F_g_conf_g_meta"><di:waypoint x="3405" y="995"/><di:waypoint x="3525" y="995"/><bpmndi:BPMNLabel><dc:Bounds x="3411" y="975" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_meta_o_m_di" bpmnElement="F_g_meta_o_m"><di:waypoint x="3550" y="1020"/><di:waypoint x="3550" y="1264"/><di:waypoint x="2360" y="1264"/><di:waypoint x="2360" y="1175"/><bpmndi:BPMNLabel><dc:Bounds x="3556" y="1024" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_meta_a_fin_di" bpmnElement="F_g_meta_a_fin"><di:waypoint x="3575" y="995"/><di:waypoint x="3660" y="995"/><bpmndi:BPMNLabel><dc:Bounds x="3581" y="975" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_a_fin_g_area_di" bpmnElement="F_a_fin_g_area"><di:waypoint x="3780" y="995"/><di:waypoint x="3865" y="995"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_area_a_trf_di" bpmnElement="F_g_area_a_trf"><di:waypoint x="3890" y="970"/><di:waypoint x="3890" y="920"/><bpmndi:BPMNLabel><dc:Bounds x="3896" y="948" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_a_trf_a_asig_di" bpmnElement="F_a_trf_a_asig"><di:waypoint x="3890" y="840"/><di:waypoint x="3890" y="814"/><di:waypoint x="2190" y="814"/><di:waypoint x="2190" y="955"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_area_d_m_di" bpmnElement="F_g_area_d_m"><di:waypoint x="3890" y="1020"/><di:waypoint x="3890" y="1490"/><di:waypoint x="4035" y="1490"/><bpmndi:BPMNLabel><dc:Bounds x="3866" y="1024" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_m_d_ini_di" bpmnElement="F_d_m_d_ini"><di:waypoint x="4085" y="1490"/><di:waypoint x="4170" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_ini_d_esc_di" bpmnElement="F_d_ini_d_esc"><di:waypoint x="4290" y="1490"/><di:waypoint x="4340" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_esc_d_val_di" bpmnElement="F_d_esc_d_val"><di:waypoint x="4460" y="1490"/><di:waypoint x="4510" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_val_g_carga_di" bpmnElement="F_d_val_g_carga"><di:waypoint x="4630" y="1490"/><di:waypoint x="4715" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_carga_d_conf_di" bpmnElement="F_g_carga_d_conf"><di:waypoint x="4765" y="1490"/><di:waypoint x="4850" y="1490"/><bpmndi:BPMNLabel><dc:Bounds x="4771" y="1470" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_carga_d_parc_di" bpmnElement="F_g_carga_d_parc"><di:waypoint x="4740" y="1515"/><di:waypoint x="4740" y="1590"/><di:waypoint x="4850" y="1590"/><bpmndi:BPMNLabel><dc:Bounds x="4746" y="1519" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_conf_d_m2_di" bpmnElement="F_d_conf_d_m2"><di:waypoint x="4970" y="1490"/><di:waypoint x="5055" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_parc_d_m2_di" bpmnElement="F_d_parc_d_m2"><di:waypoint x="4970" y="1590"/><di:waypoint x="5080" y="1590"/><di:waypoint x="5080" y="1515"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_m2_d_guia_di" bpmnElement="F_d_m2_d_guia"><di:waypoint x="5105" y="1490"/><di:waypoint x="5190" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_d_guia_g_comp_di" bpmnElement="F_d_guia_g_comp"><di:waypoint x="5310" y="1490"/><di:waypoint x="5395" y="1490"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_comp_d_m_di" bpmnElement="F_g_comp_d_m"><di:waypoint x="5420" y="1515"/><di:waypoint x="5420" y="1646"/><di:waypoint x="4060" y="1646"/><di:waypoint x="4060" y="1515"/><bpmndi:BPMNLabel><dc:Bounds x="5426" y="1519" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_g_comp_v_cobro_di" bpmnElement="F_g_comp_v_cobro"><di:waypoint x="5445" y="1490"/><di:waypoint x="5590" y="1490"/><di:waypoint x="5590" y="360"/><bpmndi:BPMNLabel><dc:Bounds x="5451" y="1470" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_v_cobro_v_fifo_di" bpmnElement="F_v_cobro_v_fifo"><di:waypoint x="5650" y="320"/><di:waypoint x="5700" y="320"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_v_fifo_v_fin_di" bpmnElement="F_v_fifo_v_fin"><di:waypoint x="5820" y="320"/><di:waypoint x="5912" y="320"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_pedido_di" bpmnElement="M_pedido"><di:waypoint x="150" y="90"/><di:waypoint x="150" y="302"/><bpmndi:BPMNLabel><dc:Bounds x="156" y="98" width="50" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_rech_di" bpmnElement="M_rech"><di:waypoint x="1000" y="175"/><di:waypoint x="1000" y="90"/><bpmndi:BPMNLabel><dc:Bounds x="1006" y="98" width="50" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_guia_di" bpmnElement="M_guia"><di:waypoint x="5250" y="1450"/><di:waypoint x="5250" y="90"/><bpmndi:BPMNLabel><dc:Bounds x="5256" y="98" width="120" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_pago_di" bpmnElement="M_pago"><di:waypoint x="5590" y="90"/><di:waypoint x="5590" y="280"/><bpmndi:BPMNLabel><dc:Bounds x="5596" y="98" width="50" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNShape id="A_ejec_di" bpmnElement="A_ejec"><dc:Bounds x="90" y="405" width="360" height="60"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="A_scan_di" bpmnElement="A_scan"><dc:Bounds x="4440" y="1550" width="260" height="60"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="As_A_scan_di" bpmnElement="As_A_scan"><di:waypoint x="4570" y="1530"/><di:waypoint x="4570" y="1550"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNShape id="A_kardex_di" bpmnElement="A_kardex"><dc:Bounds x="2620" y="1198" width="155" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="As_A_kardex_di" bpmnElement="As_A_kardex"><di:waypoint x="2700" y="1190"/><di:waypoint x="2700" y="1198"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
